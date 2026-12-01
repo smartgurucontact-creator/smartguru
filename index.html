@@ -472,6 +472,36 @@ button:focus-visible, .btn:focus-visible, nav a:focus-visible, footer a:focus-vi
     box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
 }
 .tools-count { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+.recent-tools-section {
+    margin: 34px 0;
+}
+.recent-tools-section h3 {
+    margin-bottom: 18px;
+}
+.recent-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+.new-badge {
+    align-self: flex-start;
+    margin-bottom: 14px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: rgba(34, 197, 94, .14);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, .35);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+@media (max-width: 900px) {
+    .recent-tools-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+    .recent-tools-grid { grid-template-columns: 1fr; gap: 14px; }
+}
+
 .tools-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -958,6 +988,10 @@ footer .footer-links a:hover { color: var(--cyan); }
         <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">🎙️ ElevenLabs</a>
     </div>
 </div>
+<div class="recent-tools-section">
+    <h3>🆕 Recently Added AI Tools</h3>
+    <div class="recent-tools-grid" id="recent-tools-grid"></div>
+</div>
 <div class="popular-section">
  <h3>🔥 Popular AI Tools</h3>
     <div class="popular-grid">
@@ -1288,6 +1322,43 @@ document.addEventListener("keydown", function (e) {
     }
 });
 input.addEventListener("input", render);
+
+    var recentGrid = document.getElementById("recent-tools-grid");
+    if (recentGrid) {
+        T.slice(-5).reverse().forEach(function (t) {
+            var card = el("article", "box tool");
+            card.style.setProperty("--c", C[t[1]]);
+
+            card.appendChild(el("span", "new-badge", "NEW"));
+
+            var top = el("div", "tool-top");
+            var logoBox = el("div", "tool-icon", t[0].charAt(0));
+            var logo = el("img", "tool-logo");
+            logo.src = "https://www.google.com/s2/favicons?domain=" + new URL(t[3]).hostname + "&sz=128";
+            logo.alt = "";
+            logo.loading = "lazy";
+            logo.onerror = function () { logo.remove(); };
+            logoBox.appendChild(logo);
+
+            var info = el("div");
+            info.appendChild(el("h3", "", t[0]));
+            info.appendChild(el("span", "tool-cat", t[1]));
+            top.appendChild(logoBox);
+            top.appendChild(info);
+            card.appendChild(top);
+
+            card.appendChild(el("p", "", t[2]));
+
+            var a = el("a", "btn btn-primary", "Open Tool");
+            a.href = t[3];
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            card.appendChild(a);
+
+            recentGrid.appendChild(card);
+        });
+    }
+
     render();
 })();
 (function () {
