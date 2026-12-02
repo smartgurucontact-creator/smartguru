@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://smartgurucontact-creator.github.io/smartguru/sitemap.xml
