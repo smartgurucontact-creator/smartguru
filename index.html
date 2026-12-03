@@ -546,7 +546,20 @@ button:focus-visible, .btn:focus-visible, nav a:focus-visible, footer a:focus-vi
     box-shadow: 0 16px 38px rgba(0, 0, 0, .28);
 }
 .tool-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-.tool-icon {
+.favorite-btn {
+    margin-left: auto;
+    border: 1px solid rgba(250, 204, 21, .35);
+    background: rgba(250, 204, 21, .08);
+    color: #facc15;
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 18px;
+}
+.favorite-btn.active {
+    background: rgba(250, 204, 21, .2);
+}.
+tool-icon {
     flex: none;
     width: 46px; height: 46px;
     display: grid; place-items: center;
@@ -1242,6 +1255,11 @@ document.getElementById("year").textContent = new Date().getFullYear();
         ["ClickUp AI","AI Productivity","AI assistance for tasks, documents and workflows.","https://clickup.com/ai"],
     ];
     var C = {"AI Chat":"#38bdf8","AI Image Generation":"#f472b6","AI Video":"#facc15","AI Coding":"#34d399","AI Writing":"#a78bfa","AI Productivity":"#fb923c"};
+var favorites = JSON.parse(localStorage.getItem("smartguru-favorites") || "[]");
+
+function saveFavorites() {
+    localStorage.setItem("smartguru-favorites", JSON.stringify(favorites));
+}
 var totalCount = document.getElementById("ai-total-count");
 if (totalCount) {
     totalCount.textContent = T.length + " AI Tools Available";
@@ -1249,7 +1267,7 @@ if (totalCount) {
 var grid = document.getElementById("tools-grid"), chips = document.getElementById("tool-chips"),
         input = document.getElementById("tool-search"), count = document.getElementById("tools-count"),
         empty = document.getElementById("tools-empty"), cat = "All";
-    ["All"].concat(Object.keys(C)).forEach(function (c) {
+["All", "⭐ Favorites"].concat(Object.keys(C)).forEach(function (c) {
         var b = document.createElement("button");
         b.type = "button"; b.textContent = c; b.setAttribute("aria-pressed", c === cat);
         b.onclick = function () {
@@ -1264,13 +1282,38 @@ var grid = document.getElementById("tools-grid"), chips = document.getElementByI
         var q = input.value.trim().toLowerCase(), n = 0;
         grid.textContent = "";
         T.forEach(function (t) {
-            if (cat !== "All" && t[1] !== cat) return;
+if (cat === "⭐ Favorites" && favorites.indexOf(t[0]) === -1) return;
+if (cat !== "All" && cat !== "⭐ Favorites" && t[1] !== cat) return;
             if (q && (t[0] + " " + t[1]).toLowerCase().indexOf(q) < 0) return;
             var card = el("article", "box tool");
             card.style.setProperty("--c", C[t[1]]);
             card.style.setProperty("--d", Math.min(n, 8) * 0.04 + "s");
             var top = el("div", "tool-top"), info = el("div");
-            var logoBox = el("div", "tool-icon", t[0].charAt(0));
+var favBtn = el("button", "favorite-btn");
+favBtn.type = "button";
+
+function updateFavoriteButton() {
+    var isFav = favorites.indexOf(t[0]) !== -1;
+    favBtn.textContent = isFav ? "★" : "☆";
+    favBtn.classList.toggle("active", isFav);
+    favBtn.setAttribute("aria-label", isFav ? "Remove from favorites" : "Add to favorites");
+}
+
+updateFavoriteButton();
+
+favBtn.onclick = function () {
+    var index = favorites.indexOf(t[0]);
+    if (index === -1) {
+        favorites.push(t[0]);
+    } else {
+        favorites.splice(index, 1);
+    }
+    saveFavorites();
+    updateFavoriteButton();
+};
+
+top.appendChild(favBtn);
+var logoBox = el("div", "tool-icon", t[0].charAt(0));
             var logo = el("img", "tool-logo");
             logo.src = "https://www.google.com/s2/favicons?domain=" + new URL(t[3]).hostname + "&sz=128";
             logo.alt = "";
