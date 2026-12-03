@@ -975,6 +975,7 @@ footer .footer-links a:hover { color: var(--cyan); }
             <span class="eyebrow">AI Directory</span>
             <h2>AI <span class="gradient-text">Tools</span></h2>
      <p>Discover popular AI tools for chatting, creating images and videos, coding, writing and getting more done.</p>
+<p class="tools-count" id="ai-total-count"></p>
 </div>
 
 <div class="popular-section">
@@ -1241,7 +1242,11 @@ document.getElementById("year").textContent = new Date().getFullYear();
         ["ClickUp AI","AI Productivity","AI assistance for tasks, documents and workflows.","https://clickup.com/ai"],
     ];
     var C = {"AI Chat":"#38bdf8","AI Image Generation":"#f472b6","AI Video":"#facc15","AI Coding":"#34d399","AI Writing":"#a78bfa","AI Productivity":"#fb923c"};
-    var grid = document.getElementById("tools-grid"), chips = document.getElementById("tool-chips"),
+var totalCount = document.getElementById("ai-total-count");
+if (totalCount) {
+    totalCount.textContent = T.length + " AI Tools Available";
+}
+var grid = document.getElementById("tools-grid"), chips = document.getElementById("tool-chips"),
         input = document.getElementById("tool-search"), count = document.getElementById("tools-count"),
         empty = document.getElementById("tools-empty"), cat = "All";
     ["All"].concat(Object.keys(C)).forEach(function (c) {
