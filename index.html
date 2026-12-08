@@ -1082,9 +1082,27 @@ footer .footer-links a:hover { color: var(--cyan); }
 </div>
 
             <div class="box feature">
-                <h3>📱 QR Code Generator</h3>
-                <p>Create QR codes for text and website links.</p>
-            </div>
+    <h3>📱 QR Code Generator</h3>
+
+    <input
+        type="text"
+        id="qr-input"
+        placeholder="Enter text or website URL"
+    >
+
+    <button type="button" id="qr-generate">
+        Generate QR Code
+    </button>
+
+    <div id="qr-result" style="margin-top:15px; text-align:center;"></div>
+
+    <a
+        id="qr-download"
+        href="#"
+        download="smart-guru-qr.png"
+        style="display:none; margin-top:12px;"
+    >Download QR Code</a>
+</div>
 
             <div class="box feature">
                 <h3>🧮 Calculator</h3>
@@ -1549,6 +1567,46 @@ if (wordInput) {
     });
 
     updateWordStats();
+}
+// QR Code Generator
+const qrInput = document.getElementById("qr-input");
+const qrButton = document.getElementById("qr-generate");
+const qrResult = document.getElementById("qr-result");
+const qrDownload = document.getElementById("qr-download");
+
+if (qrInput && qrButton && qrResult && qrDownload) {
+    qrButton.addEventListener("click", function () {
+        const text = qrInput.value.trim();
+
+        if (!text) {
+            alert("Please enter text or a website URL!");
+            return;
+        }
+
+        qrResult.innerHTML = "Generating QR Code...";
+
+        const qrImage = document.createElement("img");
+        qrImage.alt = "Generated QR Code";
+        qrImage.width = 200;
+        qrImage.height = 200;
+
+        qrImage.onload = function () {
+            qrResult.innerHTML = "";
+            qrResult.appendChild(qrImage);
+
+            qrDownload.href = qrImage.src;
+            qrDownload.style.display = "inline-block";
+        };
+
+        qrImage.onerror = function () {
+            qrResult.textContent = "QR Code could not be generated. Please try again.";
+            qrDownload.style.display = "none";
+        };
+
+        qrImage.src =
+            "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" +
+            encodeURIComponent(text);
+    });
 }
 </script>
 
