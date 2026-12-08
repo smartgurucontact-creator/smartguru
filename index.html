@@ -1104,10 +1104,42 @@ footer .footer-links a:hover { color: var(--cyan); }
     >Download QR Code</a>
 </div>
 
-            <div class="box feature">
-                <h3>🧮 Calculator</h3>
-                <p>Perform everyday mathematical calculations.</p>
-            </div>
+          <div class="box feature">
+    <h3>🧮 Calculator</h3>
+
+    <input
+        type="text"
+        id="calc-display"
+        placeholder="0"
+        readonly
+        style="text-align:right; font-size:24px;"
+    >
+
+    <div class="calculator-buttons" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px;">
+        <button type="button" data-calc="clear">C</button>
+        <button type="button" data-calc="delete">⌫</button>
+        <button type="button" data-calc="operator">÷</button>
+        <button type="button" data-calc="operator">×</button>
+
+        <button type="button" data-calc="number">7</button>
+        <button type="button" data-calc="number">8</button>
+        <button type="button" data-calc="number">9</button>
+        <button type="button" data-calc="operator">−</button>
+
+        <button type="button" data-calc="number">4</button>
+        <button type="button" data-calc="number">5</button>
+        <button type="button" data-calc="number">6</button>
+        <button type="button" data-calc="operator">+</button>
+
+        <button type="button" data-calc="number">1</button>
+        <button type="button" data-calc="number">2</button>
+        <button type="button" data-calc="number">3</button>
+        <button type="button" data-calc="equals" style="grid-row:span 2;">=</button>
+
+        <button type="button" data-calc="number">0</button>
+        <button type="button" data-calc="number">.</button>
+    </div>
+</div>
 
             <div class="box feature">
                 <h3>🔠 Text Case Converter</h3>
@@ -1606,6 +1638,76 @@ if (qrInput && qrButton && qrResult && qrDownload) {
         qrImage.src =
             "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" +
             encodeURIComponent(text);
+    });
+}
+// Smart Guru Calculator
+const calcDisplay = document.getElementById("calc-display");
+const calcButtons = document.querySelectorAll("[data-calc]");
+
+if (calcDisplay && calcButtons.length) {
+    let expression = "";
+
+    calcButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            const action = button.dataset.calc;
+            const value = button.textContent.trim();
+
+            if (action === "clear") {
+                expression = "";
+                calcDisplay.value = "0";
+                return;
+            }
+
+            if (action === "delete") {
+                expression = expression.slice(0, -1);
+                calcDisplay.value = expression || "0";
+                return;
+            }
+
+            if (action === "number") {
+                expression += value;
+                calcDisplay.value = expression;
+                return;
+            }
+
+            if (action === "operator") {
+                const operator = {
+                    "÷": "/",
+                    "×": "*",
+                    "−": "-"
+                }[value] || value;
+
+                if (!expression || /[+\-*/.]$/.test(expression)) return;
+
+                expression += operator;
+                calcDisplay.value = expression;
+                return;
+            }
+
+            if (action === "equals") {
+                try {
+                    if (!/^[0-9+\-*/.() ]+$/.test(expression)) {
+                        throw new Error("Invalid");
+                    }
+
+                    const result = Function(
+                        '"use strict"; return (' + expression + ')'
+                    )();
+
+                    if (!Number.isFinite(result)) {
+                        throw new Error("Invalid");
+                    }
+
+                    expression = String(
+                        Number(result.toPrecision(12))
+                    );
+                    calcDisplay.value = expression;
+                } catch (error) {
+                    calcDisplay.value = "Error";
+                    expression = "";
+                }
+            }
+        });
     });
 }
 </script>
