@@ -1157,6 +1157,35 @@ footer .footer-links a:hover { color: var(--cyan); }
         <button type="button" id="case-clear">Clear</button>
         <button type="button" id="case-copy">Copy Text</button>
     </div>
+<div class="box feature">
+    <h3>🔐 Password Generator</h3>
+
+    <input
+        type="text"
+        id="password-output"
+        placeholder="Your password will appear here"
+        readonly
+    >
+
+    <div style="margin-top:12px;">
+        <label for="password-length">Password Length: <span id="password-length-value">12</span></label>
+        <input
+            type="range"
+            id="password-length"
+            min="6"
+            max="32"
+            value="12"
+        >
+    </div>
+
+    <button type="button" id="password-generate">
+        Generate Password
+    </button>
+
+    <button type="button" id="password-copy">
+        Copy Password
+    </button>
+</div>
 </div>
         </div>
     </div>
@@ -1757,6 +1786,48 @@ if (caseInput) {
             alert("Text copied successfully!");
         } catch (error) {
             alert("Copy failed. Please copy the text manually.");
+        }
+    });
+}
+// Smart Guru Password Generator
+const passwordOutput = document.getElementById("password-output");
+const passwordLength = document.getElementById("password-length");
+const passwordLengthValue = document.getElementById("password-length-value");
+const passwordGenerate = document.getElementById("password-generate");
+const passwordCopy = document.getElementById("password-copy");
+
+if (passwordOutput && passwordLength && passwordGenerate && passwordCopy) {
+
+    passwordLength.addEventListener("input", function () {
+        passwordLengthValue.textContent = passwordLength.value;
+    });
+
+    passwordGenerate.addEventListener("click", function () {
+        const length = Number(passwordLength.value);
+        const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+        const randomValues = new Uint32Array(length);
+        crypto.getRandomValues(randomValues);
+
+        let password = "";
+
+        for (let i = 0; i < length; i++) {
+            password += characters[randomValues[i] % characters.length];
+        }
+
+        passwordOutput.value = password;
+    });
+
+    passwordCopy.addEventListener("click", async function () {
+        if (!passwordOutput.value) {
+            alert("Please generate a password first!");
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(passwordOutput.value);
+            alert("Password copied successfully!");
+        } catch (error) {
+            alert("Copy failed. Please copy manually.");
         }
     });
 }
