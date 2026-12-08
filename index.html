@@ -892,6 +892,7 @@ footer .footer-links a:hover { color: var(--cyan); }
         <a href="#ai-tools">AI Tools</a>
         <a href="about.html">About Us</a>
         <a href="#tutorials">Tutorials</a>
+<a href="#useful-tools">Useful Tools</a>
 <a href="https://youtube.com/@animahalkids" target="_blank" rel="noopener noreferrer">YouTube - Ani Mahal</a>
 <a href="#contact">Contact</a>
     </div>
@@ -1060,7 +1061,43 @@ footer .footer-links a:hover { color: var(--cyan); }
         <p class="tools-note">Links open the official website of each tool in a new tab. Smart Guru is not affiliated with these tools.</p>
     </div>
 </section>
+<section id="useful-tools">
+    <div class="container">
+        <div class="section-head reveal">
+            <span class="eyebrow">Free Online Tools</span>
+            <h2>Useful <span class="gradient-text">Tools</span></h2>
+            <p>Use free online tools to make your daily work easier and faster.</p>
+        </div>
 
+        <div class="tools-grid">
+            <div class="box feature">
+    <h3>📝 Word Counter</h3>
+    <textarea id="word-counter-input" placeholder="Type or paste your text here..." rows="5"></textarea>
+
+    <p>Words: <strong id="word-count">0</strong></p>
+    <p>Characters: <strong id="character-count">0</strong></p>
+    <p>Sentences: <strong id="sentence-count">0</strong></p>
+
+    <button type="button" id="word-counter-clear">Clear Text</button>
+</div>
+
+            <div class="box feature">
+                <h3>📱 QR Code Generator</h3>
+                <p>Create QR codes for text and website links.</p>
+            </div>
+
+            <div class="box feature">
+                <h3>🧮 Calculator</h3>
+                <p>Perform everyday mathematical calculations.</p>
+            </div>
+
+            <div class="box feature">
+                <h3>🔠 Text Case Converter</h3>
+                <p>Convert text into uppercase and lowercase.</p>
+            </div>
+        </div>
+    </div>
+</section>
 
 <section id="tutorials">
     <div class="container">
@@ -1484,7 +1521,35 @@ input.addEventListener("input", render);
     input.addEventListener("input", filterTutorials);
     filterTutorials();
 })();
+// Word Counter
+const wordInput = document.getElementById("word-counter-input");
 
+if (wordInput) {
+    const wordCount = document.getElementById("word-count");
+    const characterCount = document.getElementById("character-count");
+    const sentenceCount = document.getElementById("sentence-count");
+    const clearButton = document.getElementById("word-counter-clear");
+
+    function updateWordStats() {
+        const text = wordInput.value;
+        const trimmed = text.trim();
+
+        wordCount.textContent = trimmed ? trimmed.split(/\s+/).length : 0;
+        characterCount.textContent = text.length;
+        sentenceCount.textContent = trimmed
+            ? (trimmed.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).length
+            : 0;
+    }
+
+    wordInput.addEventListener("input", updateWordStats);
+
+    clearButton.addEventListener("click", function () {
+        wordInput.value = "";
+        updateWordStats();
+    });
+
+    updateWordStats();
+}
 </script>
 
 </body>
