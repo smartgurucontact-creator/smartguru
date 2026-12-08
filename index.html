@@ -1142,9 +1142,22 @@ footer .footer-links a:hover { color: var(--cyan); }
 </div>
 
             <div class="box feature">
-                <h3>🔠 Text Case Converter</h3>
-                <p>Convert text into uppercase and lowercase.</p>
-            </div>
+    <h3>🔠 Text Case Converter</h3>
+
+    <textarea
+        id="case-input"
+        rows="5"
+        placeholder="Enter your text here..."
+    ></textarea>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button type="button" id="case-upper">UPPERCASE</button>
+        <button type="button" id="case-lower">lowercase</button>
+        <button type="button" id="case-title">Title Case</button>
+        <button type="button" id="case-clear">Clear</button>
+        <button type="button" id="case-copy">Copy Text</button>
+    </div>
+</div>
         </div>
     </div>
 </section>
@@ -1708,6 +1721,43 @@ if (calcDisplay && calcButtons.length) {
                 }
             }
         });
+    });
+}
+// Smart Guru Text Case Converter
+const caseInput = document.getElementById("case-input");
+
+if (caseInput) {
+    document.getElementById("case-upper").addEventListener("click", function () {
+        caseInput.value = caseInput.value.toUpperCase();
+    });
+
+    document.getElementById("case-lower").addEventListener("click", function () {
+        caseInput.value = caseInput.value.toLowerCase();
+    });
+
+    document.getElementById("case-title").addEventListener("click", function () {
+        caseInput.value = caseInput.value.toLowerCase().replace(/\b\w/g, function (char) {
+            return char.toUpperCase();
+        });
+    });
+
+    document.getElementById("case-clear").addEventListener("click", function () {
+        caseInput.value = "";
+        caseInput.focus();
+    });
+
+    document.getElementById("case-copy").addEventListener("click", async function () {
+        if (!caseInput.value) {
+            alert("Please enter some text first!");
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(caseInput.value);
+            alert("Text copied successfully!");
+        } catch (error) {
+            alert("Copy failed. Please copy the text manually.");
+        }
     });
 }
 </script>
