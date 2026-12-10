@@ -1211,6 +1211,15 @@ footer .footer-links a:hover { color: var(--cyan); }
         Copy Password
     </button>
 </div>
+
+    <div class="box feature">
+        <h3>📄 PDF Merger</h3>
+        <p>Select multiple PDF files and combine them into one PDF.</p>
+        <input type="file" id="pdf-files" accept=".pdf,application/pdf" multiple>
+        <button type="button" id="pdf-merge">Merge PDF Files</button>
+        <p id="pdf-status" aria-live="polite"></p>
+        <a id="pdf-download" style="display:none;" download="smart-guru-merged.pdf">Download Merged PDF</a>
+    </div>
 </div>
         </div>
     </div>
@@ -1357,6 +1366,7 @@ footer .footer-links a:hover { color: var(--cyan); }
     </div>
 </div>
 
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>
 function showMessage() {
     window.location.href = "ai-agent.html";
@@ -1856,6 +1866,72 @@ if (passwordOutput && passwordLength && passwordGenerate && passwordCopy) {
         }
     });
 }
+
+// Smart Guru PDF Merger
+(function () {
+    const fileInput = document.getElementById("pdf-files");
+    const mergeButton = document.getElementById("pdf-merge");
+    const status = document.getElementById("pdf-status");
+    const downloadLink = document.getElementById("pdf-download");
+    let previousUrl = null;
+
+    if (!fileInput || !mergeButton || !status || !downloadLink) return;
+
+    mergeButton.addEventListener("click", async function () {
+        const files = Array.from(fileInput.files || []);
+
+        if (files.length < 2) {
+            status.textContent = "Please select at least 2 PDF files.";
+            return;
+        }
+
+        if (!window.PDFLib) {
+            status.textContent = "PDF library could not load. Check your internet connection and refresh.";
+            return;
+        }
+
+        mergeButton.disabled = true;
+        downloadLink.style.display = "none";
+        status.textContent = "Merging PDF files...";
+
+        try {
+            const mergedPdf = await PDFLib.PDFDocument.create();
+
+            for (const file of files) {
+                if (!file.name.toLowerCase().endsWith(".pdf")) {
+                    throw new Error("Please select only PDF files.");
+                }
+
+                const sourcePdf = await PDFLib.PDFDocument.load(
+                    await file.arrayBuffer()
+                );
+                const pages = await mergedPdf.copyPages(
+                    sourcePdf,
+                    sourcePdf.getPageIndices()
+                );
+
+                pages.forEach(function (page) {
+                    mergedPdf.addPage(page);
+                });
+            }
+
+            const bytes = await mergedPdf.save();
+            const blob = new Blob([bytes], { type: "application/pdf" });
+
+            if (previousUrl) URL.revokeObjectURL(previousUrl);
+            previousUrl = URL.createObjectURL(blob);
+
+            downloadLink.href = previousUrl;
+            downloadLink.style.display = "inline-block";
+            status.textContent = "PDF files merged successfully!";
+        } catch (error) {
+            status.textContent = "Could not merge PDFs: " + error.message;
+        } finally {
+            mergeButton.disabled = false;
+        }
+    });
+})();
+
 </script>
 
 </body>
